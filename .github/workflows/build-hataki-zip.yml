@@ -1,0 +1,46 @@
+name: Build HATAKI XIT APK from source ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the ZIP revision
+        uses: actions/checkout@v4
+        with:
+          ref: e996efcd1b12a70492792266113c5812d58bb91a
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35 build-tools;35.0.0
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build APK from the referenced ZIP
+        run: |
+          mkdir source
+          unzip -q HATAKI_XIT_COM_OVERLAY_PERMISSION.zip -d source
+          cd source/FFH4X_Independent_Android
+          gradle assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HATAKI-XIT-debug
+          path: source/FFH4X_Independent_Android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
