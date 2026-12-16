@@ -290,8 +290,7 @@ class OverlayService : Service() {
         inner.addView(cmdLabel)
 
         val cmdSummary = TextView(this).apply {
-            text = commandProfiles.joinToString("
-")
+            text = commandProfiles.joinToString("\n")
             setTextColor(Color.LTGRAY)
             textSize = 10f
             setPadding(8, 8, 8, 8)
